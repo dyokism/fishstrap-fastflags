@@ -186,9 +186,12 @@ Cuando el motor solicita texturas de calidad máxima, puede ejercer una gran pre
 </details>
 
 <details>
-<summary><strong>API gráfica: ¿Por qué no Vulkan?</strong></summary>
+<summary><strong>API gráfica: Vulkan y modos de renderizado</strong></summary>
 
-El cliente de Roblox para Windows se ejecuta en **DirectX 11** de forma predeterminada. Vulkan en Roblox para Windows es muy inestable y no es compatible explícitamente; forzarlo a través de `FFlagDebugGraphicsPreferVulkan` está bloqueado por la lista de permitidos y puede causar cuelgues.
+El cliente de Roblox para Windows se ejecuta en **DirectX 11** de forma predeterminada. Sin embargo, Fishstrap proporciona un menú desplegable **"Rendering mode"** en **FastFlags > Rendering and Graphics**, que permite seleccionar **Vulkan**.
+
+- **Cliente Roblox Player:** En hardware y controladores de GPU compatibles, Vulkan puede funcionar con fluidez, ofreciendo un menor uso de memoria y reduciendo los microtirones en comparación con DirectX 11.
+- **Roblox Studio y compatibilidad:** Vulkan experimenta con frecuencia errores de asignación de memoria y cuelgues en Roblox Studio. Además, `FFlagDebugGraphicsPreferVulkan` no está permitido en la lista oficial de permitidos del servidor de Roblox, lo que significa que la opción de la GUI puede ser ignorada por el cliente o causar cuelgues en dispositivos no compatibles.
 
 La selección de la GPU debe gestionarse a través de **Configuración de Windows > Sistema > Pantalla > Gráficos**, no a través de FFlags como `FStringDebugGraphicsPreferredGPUName` (que también está bloqueada).
 
@@ -237,7 +240,7 @@ Las siguientes flags se encuentran comúnmente en guías más antiguas, pero **y
 | `FFlagGameBasicSettingsFramerateCap5` | Eliminada de la lista de permitidos. |
 | `FFlagDebugDisableTelemetryEventIngest` | La supresión de telemetría está bloqueada. |
 | `FFlagDebugDisableTelemetryEphemeralCounter` | La supresión de telemetría está bloqueada. |
-| `FFlagDebugGraphicsPreferVulkan` | Vulkan es inestable en Windows. Bloqueado. |
+| `FFlagDebugGraphicsPreferVulkan` | Seleccionable en la GUI de Fishstrap; puede funcionar bien en el cliente Player en ciertas GPU, pero se cuelga en Studio y no está permitido en la lista oficial. |
 | `FStringDebugGraphicsPreferredGPUName` | La selección de GPU debe realizarse a través de la configuración de Windows. |
 | `FLogNetwork` | El registro de red está bloqueado. |
 | `DFFlagEnableRequestAsyncCompression` | Las invalidaciones de compresión de red están bloqueadas. |

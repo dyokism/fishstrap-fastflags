@@ -186,9 +186,12 @@ FastFlags (FFlags) — это внутренние переменные движ
 </details>
 
 <details>
-<summary><strong>Графический API: почему не Vulkan?</strong></summary>
+<summary><strong>Графический API: Vulkan и режимы рендеринга</strong></summary>
 
-Windows-клиент Roblox по умолчанию работает на **DirectX 11**. Vulkan в Roblox на Windows крайне нестабилен и официально не поддерживается. Принудительное включение через `FFlagDebugGraphicsPreferVulkan` заблокировано белым списком и может приводить к сбоям.
+Windows-клиент Roblox по умолчанию работает на **DirectX 11**. Однако Fishstrap предоставляет выпадающее меню **"Rendering mode"** в разделе **FastFlags > Rendering and Graphics**, позволяющее выбрать **Vulkan**.
+
+- **Клиент Roblox Player:** На поддерживаемом оборудовании и драйверах GPU Vulkan может работать плавно, обеспечивая более низкое потребление памяти и уменьшение микрофризов (micro-stuttering) по сравнению с DirectX 11.
+- **Roblox Studio и совместимость:** Vulkan часто вызывает ошибки выделения памяти и сбои в Roblox Studio. Кроме того, `FFlagDebugGraphicsPreferVulkan` не разрешён в официальном белом списке серверов Roblox, что означает, что параметр GUI может быть проигнорирован клиентом или вызывать сбои на неподдерживаемых устройствах.
 
 Выбор видеокарты должен осуществляться через **Параметры Windows > Система > Дисплей > Графика**, а не через FFlags, такие как `FStringDebugGraphicsPreferredGPUName` (который также заблокирован).
 
@@ -237,7 +240,7 @@ Roblox использует античит-систему Hyperion (Byfron). Н�
 | `FFlagGameBasicSettingsFramerateCap5` | Удален из белого списка. |
 | `FFlagDebugDisableTelemetryEventIngest` | Блокировка отправки телеметрии запрещена. |
 | `FFlagDebugDisableTelemetryEphemeralCounter` | Блокировка отправки телеметрии запрещена. |
-| `FFlagDebugGraphicsPreferVulkan` | Vulkan нестабилен на Windows. Блокируется. |
+| `FFlagDebugGraphicsPreferVulkan` | Можно выбрать в GUI Fishstrap; может работать гладко в клиенте Player на некоторых GPU, но часто сбоит в Studio и не разрешён в официальном белом списке. |
 | `FStringDebugGraphicsPreferredGPUName` | Выбор видеокарты должен производиться через настройки Windows. |
 | `FLogNetwork` | Сетевое логирование заблокировано. |
 | `DFFlagEnableRequestAsyncCompression` | Переопределение сжатия сетевого трафика заблокировано. |

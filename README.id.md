@@ -181,9 +181,12 @@ Ketika engine meminta tekstur kualitas maksimal, ia dapat memberikan tekanan ber
 </details>
 
 <details>
-<summary><strong>API Grafis: Mengapa Bukan Vulkan?</strong></summary>
+<summary><strong>API Grafis: Vulkan & Mode Rendering</strong></summary>
 
-Klien Roblox Windows berjalan pada **DirectX 11** secara default. Vulkan pada Roblox Windows sangat tidak stabil dan secara eksplisit tidak didukung — memaksanya melalui `FFlagDebugGraphicsPreferVulkan` diblokir oleh allowlist dan dapat menyebabkan crash.
+Klien Roblox Windows berjalan pada **DirectX 11** secara default. Namun, Fishstrap menyediakan menu dropdown **"Rendering mode"** di bawah **FastFlags > Rendering and Graphics**, memungkinkan pengguna untuk memilih **Vulkan**.
+
+- **Klien Roblox Player:** Pada perangkat keras dan driver GPU yang didukung, Vulkan dapat berjalan dengan lancar, memberikan penggunaan memori yang lebih rendah serta mengurangi micro-stuttering dibandingkan DirectX 11.
+- **Roblox Studio & Kompatibilitas:** Vulkan sering mengalami bug alokasi memori dan crash di Roblox Studio. Selain itu, `FFlagDebugGraphicsPreferVulkan` tidak diizinkan di allowlist server resmi Roblox, yang berarti opsi GUI ini mungkin diabaikan oleh klien atau menyebabkan crash pada perangkat yang tidak didukung.
 
 Pemilihan GPU harus dikelola melalui **Pengaturan Windows > Sistem > Tampilan > Grafis**, bukan melalui FFlags seperti `FStringDebugGraphicsPreferredGPUName` (yang juga diblokir).
 
@@ -232,7 +235,7 @@ Flag berikut biasanya ditemukan dalam panduan yang lebih lama tetapi tidak lagi 
 | `FFlagGameBasicSettingsFramerateCap5` | Dihapus dari allowlist. |
 | `FFlagDebugDisableTelemetryEventIngest` | Penekanan telemetri diblokir. |
 | `FFlagDebugDisableTelemetryEphemeralCounter` | Penekanan telemetri diblokir. |
-| `FFlagDebugGraphicsPreferVulkan` | Vulkan tidak stabil di Windows. Diblokir. |
+| `FFlagDebugGraphicsPreferVulkan` | Dapat dipilih di GUI Fishstrap; dapat berjalan lancar di klien Player untuk GPU tertentu, tetapi sering crash di Studio dan tidak diizinkan di allowlist resmi. |
 | `FStringDebugGraphicsPreferredGPUName` | Pemilihan GPU harus dilakukan melalui Pengaturan Windows. |
 | `FLogNetwork` | Pencatatan log jaringan diblokir. |
 | `DFFlagEnableRequestAsyncCompression` | Pengabaian kompresi jaringan diblokir. |

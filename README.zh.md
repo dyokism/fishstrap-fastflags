@@ -186,9 +186,12 @@ Roblox 地图通常使用复杂的构造实体几何（CSG）联合体。远距�
 </details>
 
 <details>
-<summary><strong>图形 API：为什么不是 Vulkan？</strong></summary>
+<summary><strong>图形 API：Vulkan 与渲染模式</strong></summary>
 
-Windows 端的 Roblox 客户端默认在 **DirectX 11** 上运行。Windows 版 Roblox 的 Vulkan 支持极不稳定，且明确不被支持——通过 `FFlagDebugGraphicsPreferVulkan` 强制开启会被白名单阻挡，并可能导致崩溃。
+Windows 端的 Roblox 客户端默认在 **DirectX 11** 上运行。不过，Fishstrap 在 **FastFlags > Rendering and Graphics** 下提供了一个 **"Rendering mode"** 下拉菜单，允许用户选择 **Vulkan**。
+
+- **Roblox Player 客户端：** 在受支持的硬件和 GPU 驱动程序上，Vulkan 可以流畅运行，相比 DirectX 11 具有更低的内存占用和减少微卡顿（micro-stuttering）的效果。
+- **Roblox Studio 与兼容性：** Vulkan 在 Roblox Studio 中经常遇到显存分配错误和崩溃问题。此外，`FFlagDebugGraphicsPreferVulkan` 未获得 Roblox 官方服务器白名单允许，这意味着 GUI 选项可能会被客户端静默忽略，或在不受支持的设备上引发崩溃。
 
 显卡选择必须通过 **Windows 设置 > 系统 > 屏幕 > 显示卡** 来管理，而不能通过像 `FStringDebugGraphicsPreferredGPUName` 这样的 FFlags（该 Flag 同样被白名单拦截）来设置。
 
@@ -237,7 +240,7 @@ Roblox 使用 Hyperion (Byfron) 反作弊系统。通过 Fishstrap 或 `ClientAp
 | `FFlagGameBasicSettingsFramerateCap5` | 已从白名单中移除。 |
 | `FFlagDebugDisableTelemetryEventIngest` | 遥测抑制已被拦截。 |
 | `FFlagDebugDisableTelemetryEphemeralCounter` | 遥测抑制已被拦截。 |
-| `FFlagDebugGraphicsPreferVulkan` | Vulkan 在 Windows 上不稳定，已被拦截。 |
+| `FFlagDebugGraphicsPreferVulkan` | 可在 Fishstrap GUI 中选择；在特定 GPU 的 Player 客户端上可能流畅运行，但在 Studio 中经常崩溃且未获官方白名单允许。 |
 | `FStringDebugGraphicsPreferredGPUName` | 显卡选择必须通过 Windows 设置进行。 |
 | `FLogNetwork` | 网络日志记录已被拦截。 |
 | `DFFlagEnableRequestAsyncCompression` | 网络压缩覆盖已被拦截。 |

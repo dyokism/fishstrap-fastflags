@@ -181,9 +181,12 @@ When the engine requests maximum quality textures, it can put heavy pressure on 
 </details>
 
 <details>
-<summary><strong>Graphics API: Why Not Vulkan?</strong></summary>
+<summary><strong>Graphics API: Vulkan & Rendering Modes</strong></summary>
 
-The Windows Roblox client runs on **DirectX 11** by default. Vulkan on Windows Roblox is highly unstable and explicitly unsupported — forcing it via `FFlagDebugGraphicsPreferVulkan` is blocked by the allowlist and can cause crashes.
+The Windows Roblox client runs on **DirectX 11** by default. However, Fishstrap provides a **"Rendering mode"** dropdown under **FastFlags > Rendering and Graphics**, allowing users to select **Vulkan**.
+
+- **Roblox Player Client:** On supported hardware and GPU drivers, Vulkan can run smoothly, offering lower memory usage and reduced micro-stuttering compared to DirectX 11.
+- **Roblox Studio & Compatibility:** Vulkan frequently experiences memory allocation bugs and crashes in Roblox Studio. Additionally, `FFlagDebugGraphicsPreferVulkan` is unpermitted on Roblox's official server FFlag allowlist, meaning the GUI override may be ignored by the client or cause crashes on unsupported devices.
 
 GPU selection must be managed through **Windows Settings > System > Display > Graphics**, not through FFlags like `FStringDebugGraphicsPreferredGPUName` (which is also blocked).
 
@@ -232,7 +235,7 @@ The following flags are commonly found in older guides but are **no longer on th
 | `FFlagGameBasicSettingsFramerateCap5` | Removed from the allowlist. |
 | `FFlagDebugDisableTelemetryEventIngest` | Telemetry suppression is blocked. |
 | `FFlagDebugDisableTelemetryEphemeralCounter` | Telemetry suppression is blocked. |
-| `FFlagDebugGraphicsPreferVulkan` | Vulkan is unstable on Windows. Blocked. |
+| `FFlagDebugGraphicsPreferVulkan` | Selectable in Fishstrap GUI; may run smoothly on Player client for supported GPUs, but frequently crashes in Studio and is unpermitted on the official allowlist. |
 | `FStringDebugGraphicsPreferredGPUName` | GPU selection must be done via Windows Settings. |
 | `FLogNetwork` | Network logging is blocked. |
 | `DFFlagEnableRequestAsyncCompression` | Network compression overrides are blocked. |
