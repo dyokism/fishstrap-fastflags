@@ -55,7 +55,7 @@ FastFlags (FFlags) são variáveis internas da engine do Roblox que controlam a 
 
 ### Renderização e Desempenho
 
-Essas flags controlam o nível de detalhes geométricos, anti-aliasing e distância de renderização da grama no backend do DirectX 11/12.
+Essas flags controlam o nível de detalhes geométricos, anti-aliasing, iluminação e APIs de renderização.
 
 | Nome da Flag | Tipo | Intervalo de Valores | O que faz |
 | :--- | :--- | :--- | :--- |
@@ -64,7 +64,11 @@ Essas flags controlam o nível de detalhes geométricos, anti-aliasing e distân
 | `DFIntCSGLevelOfDetailSwitchingDistanceL23` | int | `0` - `10000` | Distância LOD para Qualidade Gráfica 2–3. |
 | `DFIntCSGLevelOfDetailSwitchingDistanceL34` | int | `0` - `10000` | Distância LOD para Qualidade Gráfica 3–4. |
 | `FIntDebugForceMSAASamples` | int | `1`, `2`, `4`, `8` | Força o anti-aliasing DirectX MSAA (bordas mais suaves, custa taxa de preenchimento da GPU). |
-| `FIntGrassMovementReducedMotionFactor` | int | `0` - `100` | Controla a animação de ondulação da grama. `0` = completamente congelada. |
+| `DFFlagDebugPauseVoxelizer` | bool | `true` / `false` | Desativa a iluminação por voxels. |
+| `FFlagDebugSkyGray` | bool | `true` / `false` | Altera a cor do skybox para cinza e remove estrelas atmosféricas. |
+| `FFlagDebugGraphicsPreferVulkan` | bool | `true` / `false` | Prefere Vulkan para renderização. |
+| `FFlagDebugGraphicsPreferD3D11` | bool | `true` / `false` | Prefere DirectX 11 para renderização. |
+| `FFlagDebugGraphicsPreferOpenGL` | bool | `true` / `false` | Prefere OpenGL para renderização. |
 
 ### Estabilidade e VRAM
 
@@ -73,19 +77,20 @@ Essas flags ajudam a gerenciar a pressão sobre a memória de textura e evitam f
 | Nome da Flag | Tipo | Intervalo de Valores | O que faz |
 | :--- | :--- | :--- | :--- |
 | `DFFlagTextureQualityOverrideEnabled` | bool | `true` / `false` | Habilita o controle manual sobre a resolução das texturas. |
-| `DFIntTextureQualityOverride` | int | `1` - `3` | Define a qualidade das texturas (1 = baixa, 2 = média, 3 = máxima). |
+| `DFIntTextureQualityOverride` | int | `0` - `3` | Define a qualidade das texturas (0 = mínima/padrão, 1 = baixa, 2 = média, 3 = máxima). |
 
 > [!WARNING]
 > Forçar `DFIntTextureQualityOverride` para `3` em GPUs com 4 GB de VRAM ou menos pode causar erros de dispositivo perdido do DirectX ou falhas. Use `2` ou `1` para estabilidade.
 
 ### Interface e Janelas
 
-Essas flags afetam o comportamento de tela cheia e o dimensionamento da tela no Windows.
+Essas flags afetam o comportamento de tela cheia, o dimensionamento da tela e a redução de movimento no Windows.
 
 | Nome da Flag | Tipo | Intervalo de Valores | O que faz |
 | :--- | :--- | :--- | :--- |
 | `FFlagHandleAltEnterFullscreenManually` | bool | `true` / `false` | Controla se o cliente ou o Windows DWM gerencia as transições de tela cheia com Alt+Enter. Corrige micro-travamentos (micro-stuttering). |
 | `DFFlagDisableDPIScale` | bool | `true` / `false` | Ignora o dimensionamento de tela do Windows (125%, 150%, etc.) para renderização nítida de 1:1 pixel em monitores com alto DPI. |
+| `FIntGrassMovementReducedMotionFactor` | int | `0` - `100` | Controla a animação de ondulação da grama. `0` = completamente congelada / desativada. |
 
 ---
 
@@ -188,12 +193,12 @@ Quando a engine solicita texturas de qualidade máxima, isso pode colocar uma ca
 <details>
 <summary><strong>API Gráfica: Vulkan e Modos de Renderização</strong></summary>
 
-O cliente do Roblox para Windows roda em **DirectX 11** por padrão. No entanto, o Fishstrap fornece um menu suspenso **"Rendering mode"** na seção **FastFlags > Rendering and Graphics**, permitindo aos usuários selecionar **Vulkan**.
+O cliente do Roblox para Windows roda em **DirectX 11** por padrão. No entanto, o Fishstrap fornece um menu suspenso **"Rendering mode"** na seção **FastFlags > Rendering and Graphics**, permitindo aos usuários selecionar **Vulkan**, **DirectX 11** ou **OpenGL**.
 
-- **Cliente Roblox Player:** Em hardwares e drivers de GPU compatíveis, o Vulkan pode rodar de forma suave, oferecendo menor uso de memória e redução de micro-stuttering em comparação ao DirectX 11.
-- **Roblox Studio e Compatibilidade:** O Vulkan frequentemente apresenta erros de alocação de memória e travamentos no Roblox Studio. Além disso, a flag `FFlagDebugGraphicsPreferVulkan` não é permitida na lista oficial do servidor do Roblox, o que significa que a opção da GUI pode ser ignorada pelo cliente ou causar falhas em dispositivos não suportados.
+- **Seleção de Modo de Renderização:** Alternar as flags de renderizador (`FFlagDebugGraphicsPreferVulkan`, `FFlagDebugGraphicsPreferD3D11`, `FFlagDebugGraphicsPreferOpenGL`) força o backend da engine do Roblox. O Vulkan pode oferecer menor uso de memória e redução de micro-stuttering em GPUs e drivers suportados.
+- **Nota sobre Roblox Studio:** O Vulkan pode apresentar problemas de estabilidade no Roblox Studio.
 
-A seleção da placa de vídeo deve ser configurada através de **Configurações do Windows > Sistema > Tela > Elementos Gráficos**, e não por FFlags como `FStringDebugGraphicsPreferredGPUName` (que também é bloqueada).
+A seleção da placa de vídeo deve ser configurada através de **Configurações do Windows > Sistema > Tela > Elementos Gráficos**, e não por FFlags como `FStringDebugGraphicsPreferredGPUName` (que é bloqueada).
 
 </details>
 
@@ -224,7 +229,7 @@ O Roblox utiliza a tecnologia anti-cheat Hyperion (Byfron). Configurar FFlags pe
 
 - **Manipulação de arquivos de cache (`IxpSettings.json`):** Injetar flags não autorizadas em arquivos de cache e travá-los como somente leitura é detectado como adulteração pelo Hyperion.
 - **Edição de memória:** Utilizar ferramentas para forçar a ativação de flags bloqueadas (como alteração do compasso de física por meio da flag `DFIntTimestepArbiterThresholdCFLThou` ou modificação de texturas para obter vantagens de visão por trás de paredes) ativa banimentos automáticos.
-- **Programas de desvio da lista de permissões (como o Voidstrap):** Qualquer programa que grave dados diretamente na memória do processo do cliente para burlar o filtro de FFlags é classificado como um exploit.
+- **Programas de desvio da lista de permissões:** Qualquer programa que grave dados diretamente na memória do processo do cliente para burlar o filtro de FFlags é classificado como um exploit.
 - **Injeção de Luau JIT (`FFlagLuauCodegen`):** Habilitar o compilador JIT do Luau através de desvios na memória aciona a detecção anti-tamper do Hyperion.
 
 ---
@@ -240,7 +245,6 @@ As flags a seguir costumam ser encontradas em guias antigos, mas **não estão m
 | `FFlagGameBasicSettingsFramerateCap5` | Removida da lista de permissões. |
 | `FFlagDebugDisableTelemetryEventIngest` | Bloqueio de envio de telemetria foi impedido. |
 | `FFlagDebugDisableTelemetryEphemeralCounter` | Bloqueio de envio de telemetria foi impedido. |
-| `FFlagDebugGraphicsPreferVulkan` | Selecionável na GUI do Fishstrap; pode rodar suavemente no cliente Player em certas GPUs, mas frequentemente trava no Studio e não é permitido na lista oficial. |
 | `FStringDebugGraphicsPreferredGPUName` | A seleção da GPU deve ser feita através das configurações do Windows. |
 | `FLogNetwork` | O registro de tráfego de rede foi bloqueado. |
 | `DFFlagEnableRequestAsyncCompression` | Substituição da compressão de rede foi bloqueada. |

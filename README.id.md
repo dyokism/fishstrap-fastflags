@@ -50,7 +50,7 @@ FastFlags (FFlags) adalah variabel internal engine Roblox yang mengontrol render
 
 ### Rendering & Performa
 
-Flag ini mengontrol detail geometri, anti-aliasing, dan jarak rendering rumput pada backend DirectX 11/12.
+Flag ini mengontrol detail geometri, anti-aliasing, pencahayaan, dan API rendering.
 
 | Nama Flag | Tipe | Rentang Nilai | Fungsi / Kegunaan |
 | :--- | :--- | :--- | :--- |
@@ -59,7 +59,11 @@ Flag ini mengontrol detail geometri, anti-aliasing, dan jarak rendering rumput p
 | `DFIntCSGLevelOfDetailSwitchingDistanceL23` | int | `0` - `10000` | Jarak LOD untuk Kualitas Grafis 2–3. |
 | `DFIntCSGLevelOfDetailSwitchingDistanceL34` | int | `0` - `10000` | Jarak LOD untuk Kualitas Grafis 3–4. |
 | `FIntDebugForceMSAASamples` | int | `1`, `2`, `4`, `8` | Memaksa anti-aliasing DirectX MSAA (tepi lebih halus, membebani GPU). |
-| `FIntGrassMovementReducedMotionFactor` | int | `0` - `100` | Mengontrol animasi lambaian rumput. `0` = benar-benar beku. |
+| `DFFlagDebugPauseVoxelizer` | bool | `true` / `false` | Menonaktifkan pencahayaan voxel. |
+| `FFlagDebugSkyGray` | bool | `true` / `false` | Mengubah warna skybox menjadi abu-abu. |
+| `FFlagDebugGraphicsPreferVulkan` | bool | `true` / `false` | Memprioritaskan Vulkan untuk rendering. |
+| `FFlagDebugGraphicsPreferD3D11` | bool | `true` / `false` | Memprioritaskan DirectX 11 untuk rendering. |
+| `FFlagDebugGraphicsPreferOpenGL` | bool | `true` / `false` | Memprioritaskan OpenGL untuk rendering. |
 
 ### Stabilitas & VRAM
 
@@ -68,19 +72,20 @@ Flag ini membantu mengelola tekanan memori tekstur dan mencegah crash pada GPU d
 | Nama Flag | Tipe | Rentang Nilai | Fungsi / Kegunaan |
 | :--- | :--- | :--- | :--- |
 | `DFFlagTextureQualityOverrideEnabled` | bool | `true` / `false` | Mengaktifkan kontrol manual atas resolusi tekstur. |
-| `DFIntTextureQualityOverride` | int | `1` - `3` | Mengatur kualitas tekstur (1 = rendah, 2 = sedang, 3 = maksimal). |
+| `DFIntTextureQualityOverride` | int | `0` - `3` | Mengatur kualitas tekstur (0 = terendah/default, 1 = rendah, 2 = sedang, 3 = maksimal). |
 
 > [!WARNING]
 > Memaksa `DFIntTextureQualityOverride` ke `3` pada GPU dengan VRAM 4GB atau kurang dapat menyebabkan kesalahan perangkat DirectX hilang (device lost) atau crash. Gunakan `2` or `1` untuk stabilitas.
 
 ### UI & Jendela
 
-Flag ini memengaruhi perilaku layar penuh (fullscreen) dan penskalaan tampilan pada Windows.
+Flag ini memengaruhi perilaku layar penuh (fullscreen), penskalaan tampilan, dan kenyamanan gerakan pada Windows.
 
 | Nama Flag | Tipe | Rentang Nilai | Fungsi / Kegunaan |
 | :--- | :--- | :--- | :--- |
 | `FFlagHandleAltEnterFullscreenManually` | bool | `true` / `false` | Mengontrol apakah klien atau Windows DWM yang menangani transisi layar penuh Alt+Enter. Memperbaiki micro-stuttering. |
 | `DFFlagDisableDPIScale` | bool | `true` / `false` | Mengabaikan penskalaan tampilan Windows (125%, 150%, dll.) untuk rendering piksel 1:1 yang tajam pada monitor dengan DPI tinggi. |
+| `FIntGrassMovementReducedMotionFactor` | int | `0` - `100` | Mengontrol animasi lambaian rumput. `0` = benar-benar beku / dinonaktifkan. |
 
 ---
 
@@ -183,12 +188,12 @@ Ketika engine meminta tekstur kualitas maksimal, ia dapat memberikan tekanan ber
 <details>
 <summary><strong>API Grafis: Vulkan & Mode Rendering</strong></summary>
 
-Klien Roblox Windows berjalan pada **DirectX 11** secara default. Namun, Fishstrap menyediakan menu dropdown **"Rendering mode"** di bawah **FastFlags > Rendering and Graphics**, memungkinkan pengguna untuk memilih **Vulkan**.
+Klien Roblox Windows berjalan pada **DirectX 11** secara default. Namun, Fishstrap menyediakan menu dropdown **"Rendering mode"** di bawah **FastFlags > Rendering and Graphics**, memungkinkan pengguna untuk memilih **Vulkan**, **DirectX 11**, atau **OpenGL**.
 
-- **Klien Roblox Player:** Pada perangkat keras dan driver GPU yang didukung, Vulkan dapat berjalan dengan lancar, memberikan penggunaan memori yang lebih rendah serta mengurangi micro-stuttering dibandingkan DirectX 11.
-- **Roblox Studio & Kompatibilitas:** Vulkan sering mengalami bug alokasi memori dan crash di Roblox Studio. Selain itu, `FFlagDebugGraphicsPreferVulkan` tidak diizinkan di allowlist server resmi Roblox, yang berarti opsi GUI ini mungkin diabaikan oleh klien atau menyebabkan crash pada perangkat yang tidak didukung.
+- **Pemilihan Mode Rendering:** Mengatur flag renderer (`FFlagDebugGraphicsPreferVulkan`, `FFlagDebugGraphicsPreferD3D11`, `FFlagDebugGraphicsPreferOpenGL`) memaksa backend engine Roblox. Vulkan dapat memberikan penggunaan memori yang lebih rendah serta mengurangi micro-stuttering pada GPU dan driver yang didukung.
+- **Catatan Roblox Studio:** Vulkan mungkin mengalami masalah stabilitas di Roblox Studio.
 
-Pemilihan GPU harus dikelola melalui **Pengaturan Windows > Sistem > Tampilan > Grafis**, bukan melalui FFlags seperti `FStringDebugGraphicsPreferredGPUName` (yang juga diblokir).
+Pemilihan GPU harus dikelola melalui **Pengaturan Windows > Sistem > Tampilan > Grafis**, bukan melalui FFlags seperti `FStringDebugGraphicsPreferredGPUName` (yang diblokir).
 
 </details>
 
@@ -219,12 +224,12 @@ Roblox menggunakan sistem anti-cheat Hyperion (Byfron). Mengonfigurasi FFlags ya
 
 - **Manipulasi file cache (`IxpSettings.json`):** Menyuntikkan flag tidak resmi ke dalam file cache dan mengunci file menjadi baca-saja (read-only) akan terdeteksi sebagai modifikasi ilegal oleh Hyperion.
 - **Pengeditan memori:** Menggunakan alat (tools) untuk memaksa memuat flag yang tidak diizinkan (misalnya manipulasi cara kerja game via `DFIntTimestepArbiterThresholdCFLThou`, atau bypass tekstur untuk wallhack) akan memicu pemblokiran otomatis.
-- **Program pemintas allowlist (misalnya Voidstrap):** Program apa pun yang menulis langsung ke memori proses klien untuk menghindari filter FFlag diklasifikasikan sebagai exploit.
+- **Program pemintas allowlist:** Program apa pun yang menulis langsung ke memori proses klien untuk menghindari filter FFlag diklasifikasikan sebagai exploit.
 - **Injeksi Luau JIT (`FFlagLuauCodegen`):** Mengaktifkan compiler Luau JIT melalui pemintas memori akan memicu deteksi anti-tamper Hyperion.
 
 ---
 
-## FFlags yang Usang (Deprecated)
+## FFlags yang Usang
 
 Flag berikut biasanya ditemukan dalam panduan yang lebih lama tetapi tidak lagi ada dalam allowlist. Menambahkannya ke `ClientAppSettings.json` tidak akan memberikan efek apa pun — flag tersebut diabaikan secara diam-diam.
 
@@ -235,7 +240,6 @@ Flag berikut biasanya ditemukan dalam panduan yang lebih lama tetapi tidak lagi 
 | `FFlagGameBasicSettingsFramerateCap5` | Dihapus dari allowlist. |
 | `FFlagDebugDisableTelemetryEventIngest` | Penekanan telemetri diblokir. |
 | `FFlagDebugDisableTelemetryEphemeralCounter` | Penekanan telemetri diblokir. |
-| `FFlagDebugGraphicsPreferVulkan` | Dapat dipilih di GUI Fishstrap; dapat berjalan lancar di klien Player untuk GPU tertentu, tetapi sering crash di Studio dan tidak diizinkan di allowlist resmi. |
 | `FStringDebugGraphicsPreferredGPUName` | Pemilihan GPU harus dilakukan melalui Pengaturan Windows. |
 | `FLogNetwork` | Pencatatan log jaringan diblokir. |
 | `DFFlagEnableRequestAsyncCompression` | Pengabaian kompresi jaringan diblokir. |

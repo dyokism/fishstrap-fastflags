@@ -55,7 +55,7 @@ FastFlags (FFlags) 是 Roblox 引擎的内部变量，用于控制渲染、界�
 
 ### 渲染与性能
 
-这些 Flag 在 DirectX 11/12 后端上控制几何体细节、抗锯齿和草地渲染距离。
+这些 Flag 在 DirectX 11/12 后端上控制几何体细节、抗锯齿、光照与渲染 API。
 
 | Flag 名称 | 类型 | 取值范围 | 功能说明 |
 | :--- | :--- | :--- | :--- |
@@ -64,7 +64,11 @@ FastFlags (FFlags) 是 Roblox 引擎的内部变量，用于控制渲染、界�
 | `DFIntCSGLevelOfDetailSwitchingDistanceL23` | int | `0` - `10000` | 图形质量 2–3 的 LOD 距离。 |
 | `DFIntCSGLevelOfDetailSwitchingDistanceL34` | int | `0` - `10000` | 图形质量 3–4 的 LOD 距离。 |
 | `FIntDebugForceMSAASamples` | int | `1`, `2`, `4`, `8` | 强制开启 DirectX MSAA 多重采样抗锯齿（边缘更平滑，但会消耗 GPU 填充率）。 |
-| `FIntGrassMovementReducedMotionFactor` | int | `0` - `100` | 控制草地摆动动画。`0` = 完全静止。 |
+| `DFFlagDebugPauseVoxelizer` | bool | `true` / `false` | 禁用体素照明。 |
+| `FFlagDebugSkyGray` | bool | `true` / `false` | 覆盖天空盒颜色为灰色并移除大气星星。 |
+| `FFlagDebugGraphicsPreferVulkan` | bool | `true` / `false` | 优先使用 Vulkan 渲染。 |
+| `FFlagDebugGraphicsPreferD3D11` | bool | `true` / `false` | 优先使用 DirectX 11 渲染。 |
+| `FFlagDebugGraphicsPreferOpenGL` | bool | `true` / `false` | 优先使用 OpenGL 渲染。 |
 
 ### 稳定性与 VRAM
 
@@ -73,19 +77,20 @@ FastFlags (FFlags) 是 Roblox 引擎的内部变量，用于控制渲染、界�
 | Flag 名称 | 类型 | 取值范围 | 功能说明 |
 | :--- | :--- | :--- | :--- |
 | `DFFlagTextureQualityOverrideEnabled` | bool | `true` / `false` | 启用纹理分辨率的手动控制。 |
-| `DFIntTextureQualityOverride` | int | `1` - `3` | 设置纹理质量（1 = 低，2 = 中，3 = 最高）。 |
+| `DFIntTextureQualityOverride` | int | `0` - `3` | 设置纹理质量（0 = 最低/默认，1 = 低，2 = 中，3 = 最高）。 |
 
 > [!WARNING]
 > 在显存为 4GB 或更低的 GPU 上将 `DFIntTextureQualityOverride` 强制设为 `3` 可能会导致 DirectX 设备丢失错误或崩溃。请使用 `2` 或 `1` 以确保稳定性。
 
 ### 界面与窗口
 
-这些 Flag 影响 Windows 上的全屏行为和显示缩放。
+这些 Flag 影响 Windows 上的全屏行为、显示缩放与草地减弱动画。
 
 | Flag 名称 | 类型 | 取值范围 | 功能说明 |
 | :--- | :--- | :--- | :--- |
 | `FFlagHandleAltEnterFullscreenManually` | bool | `true` / `false` | 控制由客户端还是 Windows DWM（桌面窗口管理器）处理 Alt+Enter 的全屏切换。解决微卡顿（micro-stuttering）问题。 |
 | `DFFlagDisableDPIScale` | bool | `true` / `false` | 忽略 Windows 显示缩放设置（125%、150% 等），在像素密度（DPI）较高的显示器上实现清晰的 1:1 像素渲染。 |
+| `FIntGrassMovementReducedMotionFactor` | int | `0` - `100` | 控制草地摆动动画。`0` = 完全静止 / 禁用。 |
 
 ---
 
@@ -188,10 +193,10 @@ Roblox 地图通常使用复杂的构造实体几何（CSG）联合体。远距�
 <details>
 <summary><strong>图形 API：Vulkan 与渲染模式</strong></summary>
 
-Windows 端的 Roblox 客户端默认在 **DirectX 11** 上运行。不过，Fishstrap 在 **FastFlags > Rendering and Graphics** 下提供了一个 **"Rendering mode"** 下拉菜单，允许用户选择 **Vulkan**。
+Windows 端的 Roblox 客户端默认在 **DirectX 11** 上运行。不过，Fishstrap 在 **FastFlags > Rendering and Graphics** 下提供了一个 **"Rendering mode"** 下拉菜单，允许用户选择 **Vulkan**、**DirectX 11** 或 **OpenGL**。
 
-- **Roblox Player 客户端：** 在受支持的硬件和 GPU 驱动程序上，Vulkan 可以流畅运行，相比 DirectX 11 具有更低的内存占用和减少微卡顿（micro-stuttering）的效果。
-- **Roblox Studio 与兼容性：** Vulkan 在 Roblox Studio 中经常遇到显存分配错误和崩溃问题。此外，`FFlagDebugGraphicsPreferVulkan` 未获得 Roblox 官方服务器白名单允许，这意味着 GUI 选项可能会被客户端静默忽略，或在不受支持的设备上引发崩溃。
+- **渲染模式选择：** 切换渲染 Flag（`FFlagDebugGraphicsPreferVulkan`、`FFlagDebugGraphicsPreferD3D11`、`FFlagDebugGraphicsPreferOpenGL`）可以强制设置 Roblox 引擎后端。Vulkan 在受支持的 GPU 和驱动上可以提供更低的内存占用并减少微卡顿。
+- **Roblox Studio 说明：** Vulkan 在 Roblox Studio 中可能会遇到稳定性问题。
 
 显卡选择必须通过 **Windows 设置 > 系统 > 屏幕 > 显示卡** 来管理，而不能通过像 `FStringDebugGraphicsPreferredGPUName` 这样的 FFlags（该 Flag 同样被白名单拦截）来设置。
 
@@ -224,7 +229,7 @@ Roblox 使用 Hyperion (Byfron) 反作弊系统。通过 Fishstrap 或 `ClientAp
 
 - **缓存文件篡改（`IxpSettings.json`）**：在缓存文件中注入未授权的 Flag 并将其锁定为只读会被 Hyperion 检测为篡改。
 - **内存编辑**：使用工具强制加载未允许的 Flag（例如，通过 `DFIntTimestepArbiterThresholdCFLThou` 进行物理时间步长修改，或通过修改纹理来实现透视）会触发自动封禁。
-- **白名单绕过程序（例如 Voidstrap）**：任何直接写入客户端进程内存以规避 FFlag 过滤器均被归类为外挂。
+- **白名单绕过程序**：任何直接写入客户端进程内存以规避 FFlag 过滤器均被归类为外挂。
 - **Luau JIT 注入（`FFlagLuauCodegen`）**：通过内存绕过启用 Luau JIT 编译器会触发 Hyperion 的防篡改检测。
 
 ---
@@ -240,7 +245,6 @@ Roblox 使用 Hyperion (Byfron) 反作弊系统。通过 Fishstrap 或 `ClientAp
 | `FFlagGameBasicSettingsFramerateCap5` | 已从白名单中移除。 |
 | `FFlagDebugDisableTelemetryEventIngest` | 遥测抑制已被拦截。 |
 | `FFlagDebugDisableTelemetryEphemeralCounter` | 遥测抑制已被拦截。 |
-| `FFlagDebugGraphicsPreferVulkan` | 可在 Fishstrap GUI 中选择；在特定 GPU 的 Player 客户端上可能流畅运行，但在 Studio 中经常崩溃且未获官方白名单允许。 |
 | `FStringDebugGraphicsPreferredGPUName` | 显卡选择必须通过 Windows 设置进行。 |
 | `FLogNetwork` | 网络日志记录已被拦截。 |
 | `DFFlagEnableRequestAsyncCompression` | 网络压缩覆盖已被拦截。 |

@@ -50,7 +50,7 @@ FastFlags (FFlags) are internal Roblox engine variables that control rendering, 
 
 ### Rendering & Performance
 
-These flags control geometry detail, anti-aliasing, and grass rendering distance on the DirectX 11/12 backend.
+These flags control geometry detail, anti-aliasing, lighting, and rendering APIs.
 
 | Flag Name | Type | Value Range | What It Does |
 | :--- | :--- | :--- | :--- |
@@ -59,7 +59,11 @@ These flags control geometry detail, anti-aliasing, and grass rendering distance
 | `DFIntCSGLevelOfDetailSwitchingDistanceL23` | int | `0` - `10000` | LOD distance for Graphics Quality 2–3. |
 | `DFIntCSGLevelOfDetailSwitchingDistanceL34` | int | `0` - `10000` | LOD distance for Graphics Quality 3–4. |
 | `FIntDebugForceMSAASamples` | int | `1`, `2`, `4`, `8` | Forces DirectX MSAA anti-aliasing (smoother edges, costs GPU fill-rate). |
-| `FIntGrassMovementReducedMotionFactor` | int | `0` - `100` | Controls grass waving animation. `0` = completely frozen. |
+| `DFFlagDebugPauseVoxelizer` | bool | `true` / `false` | Disables voxel lighting. |
+| `FFlagDebugSkyGray` | bool | `true` / `false` | Overrides skybox color to gray and removes atmospheric stars. |
+| `FFlagDebugGraphicsPreferVulkan` | bool | `true` / `false` | Prefers Vulkan for rendering. |
+| `FFlagDebugGraphicsPreferD3D11` | bool | `true` / `false` | Prefers DirectX 11 for rendering. |
+| `FFlagDebugGraphicsPreferOpenGL` | bool | `true` / `false` | Prefers OpenGL for rendering. |
 
 ### Stability & VRAM
 
@@ -68,19 +72,20 @@ These flags help manage texture memory pressure and prevent crashes on GPUs with
 | Flag Name | Type | Value Range | What It Does |
 | :--- | :--- | :--- | :--- |
 | `DFFlagTextureQualityOverrideEnabled` | bool | `true` / `false` | Enables manual control over texture resolution. |
-| `DFIntTextureQualityOverride` | int | `1` - `3` | Sets texture quality (1 = low, 2 = medium, 3 = max). |
+| `DFIntTextureQualityOverride` | int | `0` - `3` | Sets texture quality (0 = lowest/default, 1 = low, 2 = medium, 3 = max). |
 
 > [!WARNING]
 > Forcing `DFIntTextureQualityOverride` to `3` on GPUs with 4GB VRAM or less can cause DirectX device lost errors or crashes. Use `2` or `1` for stability.
 
 ### UI & Windowing
 
-These flags affect fullscreen behavior and display scaling on Windows.
+These flags affect fullscreen behavior, display scaling, and motion comfort on Windows.
 
 | Flag Name | Type | Value Range | What It Does |
 | :--- | :--- | :--- | :--- |
 | `FFlagHandleAltEnterFullscreenManually` | bool | `true` / `false` | Controls whether the client or Windows DWM handles Alt+Enter fullscreen transitions. Fixes micro-stuttering. |
 | `DFFlagDisableDPIScale` | bool | `true` / `false` | Ignores Windows display scaling (125%, 150%, etc.) for crisp 1:1 pixel rendering on high-DPI monitors. |
+| `FIntGrassMovementReducedMotionFactor` | int | `0` - `100` | Controls grass waving animation. `0` = completely frozen / disabled. |
 
 ---
 
@@ -183,12 +188,12 @@ When the engine requests maximum quality textures, it can put heavy pressure on 
 <details>
 <summary><strong>Graphics API: Vulkan & Rendering Modes</strong></summary>
 
-The Windows Roblox client runs on **DirectX 11** by default. However, Fishstrap provides a **"Rendering mode"** dropdown under **FastFlags > Rendering and Graphics**, allowing users to select **Vulkan**.
+The Windows Roblox client runs on **DirectX 11** by default. However, Fishstrap provides a **"Rendering mode"** dropdown under **FastFlags > Rendering and Graphics**, allowing users to select **Vulkan**, **DirectX 11**, or **OpenGL**.
 
-- **Roblox Player Client:** On supported hardware and GPU drivers, Vulkan can run smoothly, offering lower memory usage and reduced micro-stuttering compared to DirectX 11.
-- **Roblox Studio & Compatibility:** Vulkan frequently experiences memory allocation bugs and crashes in Roblox Studio. Additionally, `FFlagDebugGraphicsPreferVulkan` is unpermitted on Roblox's official server FFlag allowlist, meaning the GUI override may be ignored by the client or cause crashes on unsupported devices.
+- **Rendering Mode Selection:** Toggling renderer flags (`FFlagDebugGraphicsPreferVulkan`, `FFlagDebugGraphicsPreferD3D11`, `FFlagDebugGraphicsPreferOpenGL`) forces the Roblox engine backend. Vulkan can offer lower memory usage and reduced micro-stuttering on supported GPUs and drivers.
+- **Roblox Studio Note:** Vulkan may experience stability issues in Roblox Studio.
 
-GPU selection must be managed through **Windows Settings > System > Display > Graphics**, not through FFlags like `FStringDebugGraphicsPreferredGPUName` (which is also blocked).
+GPU selection must be managed through **Windows Settings > System > Display > Graphics**, not through FFlags like `FStringDebugGraphicsPreferredGPUName` (which is blocked).
 
 </details>
 
@@ -219,7 +224,7 @@ Roblox uses the Hyperion (Byfron) anti-cheat system. Configuring allowlisted FFl
 
 - **Cache file manipulation (`IxpSettings.json`):** Injecting unauthorized flags into cache files and locking them to read-only is detected as tampering by Hyperion.
 - **Memory editing:** Using tools to force-load disallowed flags (e.g., physics timestep manipulation via `DFIntTimestepArbiterThresholdCFLThou`, or texture bypasses for wallhacks) triggers automated bans.
-- **Allowlist bypass programs (e.g., Voidstrap):** Any program that writes directly to client process memory to circumvent the FFlag filter is classified as an exploit.
+- **Allowlist bypass programs:** Any program that writes directly to client process memory to circumvent the FFlag filter is classified as an exploit.
 - **Luau JIT injection (`FFlagLuauCodegen`):** Enabling the Luau JIT compiler via memory bypasses triggers Hyperion anti-tamper detection.
 
 ---
@@ -235,7 +240,6 @@ The following flags are commonly found in older guides but are **no longer on th
 | `FFlagGameBasicSettingsFramerateCap5` | Removed from the allowlist. |
 | `FFlagDebugDisableTelemetryEventIngest` | Telemetry suppression is blocked. |
 | `FFlagDebugDisableTelemetryEphemeralCounter` | Telemetry suppression is blocked. |
-| `FFlagDebugGraphicsPreferVulkan` | Selectable in Fishstrap GUI; may run smoothly on Player client for supported GPUs, but frequently crashes in Studio and is unpermitted on the official allowlist. |
 | `FStringDebugGraphicsPreferredGPUName` | GPU selection must be done via Windows Settings. |
 | `FLogNetwork` | Network logging is blocked. |
 | `DFFlagEnableRequestAsyncCompression` | Network compression overrides are blocked. |
