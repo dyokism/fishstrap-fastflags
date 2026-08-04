@@ -1,8 +1,15 @@
-# Руководство по FastFlags Roblox для Fishstrap
+<h1 align="center">Руководство по FastFlags Roblox для Fishstrap</h1>
+<p align="center">Проверенные и разрешенные FastFlags для Fishstrap на Windows.</p>
 
-Проверенные и разрешенные FastFlags для Fishstrap на Windows.
-
-**Перевод:** [English](README.md) | [Español](README.es.md) | [简体中文](README.zh.md) | [Русский](README.ru.md) | [Bahasa Indonesia](README.id.md) | [Português](README.pt.md)
+<p align="center">
+  <b>Traducciones / Translations:</b>
+  <a href="README.md">English</a> |
+  <a href="README.es.md">Español</a> |
+  <a href="README.zh.md">简体中文</a> |
+  <a href="README.ru.md">Русский</a> |
+  <a href="README.id.md">Bahasa Indonesia</a> |
+  <a href="README.pt.md">Português</a>
+</p>
 
 ## Содержание
 
