@@ -1,99 +1,58 @@
 <h1 align="center">Roblox FastFlags guide for Fishstrap</h1>
-<p align="center">Verified and allowlisted FastFlags for Fishstrap on Windows.</p>
+<p align="center">Working, allowlisted FastFlags and practical presets for Fishstrap on Windows.</p>
 
-<p align="center">
-  <b>Traducciones / Translations:</b>
-  <a href="README.md">English</a> |
-  <a href="README.es.md">Español</a> |
-  <a href="README.zh.md">简体中文</a> |
-  <a href="README.ru.md">Русский</a> |
-  <a href="README.id.md">Bahasa Indonesia</a> |
-  <a href="README.pt.md">Português</a>
-</p>
+## Contents
 
-## Table of contents
-
-- [What is Fishstrap?](#what-is-fishstrap)
+- [Quick start](#quick-start)
 - [What are FastFlags?](#what-are-fastflags)
-- [Confirmed active FFlags](#confirmed-active-fflags)
-  - [Rendering & performance](#rendering--performance)
-  - [Stability & VRAM](#stability--vram)
-  - [UI & windowing](#ui--windowing)
-- [Configuration presets](#configuration-presets)
-  - [Preset 1: Low-end / integrated graphics](#preset-1-low-end--integrated-graphics)
-  - [Preset 2: Balanced / mid-range](#preset-2-balanced--mid-range)
-  - [Preset 3: Maximum graphics fidelity](#preset-3-maximum-graphics-fidelity)
-- [In-depth topics](#in-depth-topics)
-- [Framerate uncapping](#framerate-uncapping)
-- [Security & anti-cheat risks](#security--anti-cheat-risks)
-- [Deprecated FFlags](#deprecated-fflags)
-- [Disclaimer & sources](#disclaimer--sources)
+- [Ready-to-use presets](#ready-to-use-presets)
+  - [Low-end / integrated graphics](#low-end--integrated-graphics)
+  - [Balanced / mid-range](#balanced--mid-range)
+  - [Maximum graphics fidelity](#maximum-graphics-fidelity)
+- [All 18 allowlisted FastFlags](#all-18-allowlisted-fastflags)
+  - [Rendering and performance](#rendering-and-performance)
+  - [Textures and VRAM](#textures-and-vram)
+  - [Display and motion](#display-and-motion)
+- [Uncapping your framerate](#uncapping-your-framerate)
+- [How these settings work](#how-these-settings-work)
+- [Troubleshooting](#troubleshooting)
+- [Safety and anti-cheat](#safety-and-anti-cheat)
+- [Removed and blocked flags](#removed-and-blocked-flags)
+- [Sources](#sources)
 
-## What is Fishstrap?
+## Quick start
 
-Fishstrap is a Windows launcher for Roblox, forked from Bloxstrap. It includes a FastFlag editor, framerate uncapping via Global Basic Settings (GBS), Discord Rich Presence, cache cleaning, and channel switching. 
+[Fishstrap](https://www.fishstrap.app) is a Windows 10+ Roblox launcher forked from Bloxstrap. Along with a visual FastFlag editor and Global Basic Settings (GBS) editor, recent releases (v3.3.x) also include desktop game shortcuts, Discord invites, and server region info.
 
-Config file path: `%UserProfile%\AppData\Local\Fishstrap\Modifications\ClientSettings\ClientAppSettings.json`
+You don't need to edit files by hand to use FastFlags:
 
-## What are FastFlags?
+1. Open **Fishstrap Settings** and go to the **FastFlags** tab.
+2. Pick a preset below and copy the JSON block.
+3. Click **Import JSON** in Fishstrap's FastFlag editor and paste it in (or add individual flags one by one).
+4. Save and launch Roblox.
 
-FastFlags (FFlags) are internal Roblox engine variables. Roblox enforces a local allowlist: only approved flags can be changed in configuration files. Unlisted flags are ignored by the client.
+If you'd rather edit the file yourself, Fishstrap stores your flags at:
 
-> [!IMPORTANT]
-> This guide includes only flags currently on the allowlist.
-
-## Confirmed active FFlags
-
-### Rendering & performance
-
-Flags for geometry detail, anti-aliasing, lighting, and rendering backends.
-
-| Flag Name | Type | Value Range | What It Does |
-| :--- | :--- | :--- | :--- |
-| `DFIntCSGLevelOfDetailSwitchingDistance` | int | `0` - `10000` | Distance threshold for CSG model detail switching. Lower values reduce geometry detail for higher FPS. |
-| `DFIntCSGLevelOfDetailSwitchingDistanceL12` | int | `0` - `10000` | Detail switching distance for Graphics Quality 1–2. |
-| `DFIntCSGLevelOfDetailSwitchingDistanceL23` | int | `0` - `10000` | Detail switching distance for Graphics Quality 2–3. |
-| `DFIntCSGLevelOfDetailSwitchingDistanceL34` | int | `0` - `10000` | Detail switching distance for Graphics Quality 3–4. |
-| `FIntDebugForceMSAASamples` | int | `1`, `2`, `4`, `8` | Sets DirectX MSAA anti-aliasing sample count. |
-| `DFFlagDebugPauseVoxelizer` | bool | `true` / `false` | Disables voxel lighting calculations. |
-| `FFlagDebugSkyGray` | bool | `true` / `false` | Sets skybox color to solid gray and removes stars. |
-| `FFlagDebugGraphicsPreferVulkan` | bool | `true` / `false` | Forces the Vulkan renderer. |
-| `FFlagDebugGraphicsPreferD3D11` | bool | `true` / `false` | Forces the DirectX 11 renderer. |
-| `FFlagDebugGraphicsPreferOpenGL` | bool | `true` / `false` | Forces the OpenGL renderer. |
-
-### Stability & VRAM
-
-Flags for texture memory usage.
-
-| Flag Name | Type | Value Range | What It Does |
-| :--- | :--- | :--- | :--- |
-| `DFFlagTextureQualityOverrideEnabled` | bool | `true` / `false` | Enables manual texture resolution override. |
-| `DFIntTextureQualityOverride` | int | `0` - `3` | Sets texture resolution: 0 (default), 1 (low), 2 (medium), 3 (max). |
-
-> [!WARNING]
-> Setting `DFIntTextureQualityOverride` to `3` on GPUs with 4GB VRAM or less can cause driver crashes. Use `1` or `2` on lower-VRAM hardware.
-
-### UI & windowing
-
-Flags for display scaling, motion settings, and fullscreen handling.
-
-| Flag Name | Type | Value Range | What It Does |
-| :--- | :--- | :--- | :--- |
-| `FFlagHandleAltEnterFullscreenManually` | bool | `true` / `false` | Uses the engine instead of Windows DWM for Alt+Enter fullscreen toggles. |
-| `DFFlagDisableDPIScale` | bool | `true` / `false` | Disables Windows DPI scaling for 1:1 pixel rendering. |
-| `FIntGrassMovementReducedMotionFactor` | int | `0` - `100` | Sets grass movement animation scale. `0` disables grass animation. |
-
-## Configuration presets
-
-Apply these in Fishstrap's FastFlag editor or save them directly to:
-
-```
+```text
 %UserProfile%\AppData\Local\Fishstrap\Modifications\ClientSettings\ClientAppSettings.json
 ```
 
-### Preset 1: Low-end / integrated graphics
+> [!CAUTION]
+> Only download Fishstrap from its [official GitHub repository](https://github.com/fishstrap/fishstrap) or [fishstrap.app](https://www.fishstrap.app). Third-party mirror sites aren't affiliated with the project.
 
-For integrated GPUs (Intel UHD, Vega) or dedicated GPUs under 4GB VRAM.
+## What are FastFlags?
+
+FastFlags (FFlags) are internal Roblox engine variables that control rendering, textures, and display behavior. Since September 29, 2025, Roblox enforces a strict allowlist on the Player client: only 18 flags can be changed locally. Any flag outside that list is silently ignored.
+
+Roblox Studio isn't subject to the allowlist, so this guide only covers what actually works in the live Roblox Player.
+
+## Ready-to-use presets
+
+Copy any preset below into Fishstrap's FastFlag editor. Feel free to mix and match flags if your hardware falls between tiers.
+
+### Low-end / integrated graphics
+
+Built for integrated GPUs (Intel UHD, AMD Vega) or cards with 4 GB VRAM or less. It lowers texture memory usage, trims far-away geometry detail, and disables terrain grass.
 
 ```json
 {
@@ -103,14 +62,16 @@ For integrated GPUs (Intel UHD, Vega) or dedicated GPUs under 4GB VRAM.
   "DFIntCSGLevelOfDetailSwitchingDistanceL12": 75,
   "DFIntCSGLevelOfDetailSwitchingDistanceL23": 100,
   "DFIntCSGLevelOfDetailSwitchingDistanceL34": 150,
+  "FIntFRMMaxGrassDistance": 0,
+  "FIntFRMMinGrassDistance": 0,
   "FIntGrassMovementReducedMotionFactor": 0,
   "FFlagHandleAltEnterFullscreenManually": true
 }
 ```
 
-### Preset 2: Balanced / mid-range
+### Balanced / mid-range
 
-For mid-range GPUs (GTX 1650, RX 580 class) with 4–6GB VRAM.
+A good fit for 4–6 GB VRAM cards (GTX 1650, RX 580, RTX 3050 mobile). Keeps textures sharp without maxing out memory, uses light 2x MSAA, and disables Windows DPI scaling.
 
 ```json
 {
@@ -127,9 +88,9 @@ For mid-range GPUs (GTX 1650, RX 580 class) with 4–6GB VRAM.
 }
 ```
 
-### Preset 3: Maximum graphics fidelity
+### Maximum graphics fidelity
 
-For GPUs with 8GB+ VRAM (RTX 3060+, RX 6700 XT+).
+For GPUs with 8 GB+ VRAM (RTX 3060, RX 6700 XT, or newer). Pushes geometry distance, textures, and anti-aliasing to their highest supported values.
 
 ```json
 {
@@ -143,82 +104,115 @@ For GPUs with 8GB+ VRAM (RTX 3060+, RX 6700 XT+).
 }
 ```
 
-## In-depth topics
+## All 18 allowlisted FastFlags
 
-<details>
-<summary><strong>Geometry scaling and level of detail (LOD)</strong></summary>
+These are all 18 flags currently permitted in `DFStringAllowedPublicFlags` for the Windows Roblox Player.
 
-Complex CSG models increase CPU and GPU load at long rendering distances.
+### Rendering and performance
 
-Lowering `DFIntCSGLevelOfDetailSwitchingDistance` forces simpler geometry far from the camera. Physics hitboxes remain unchanged.
+| Flag Name | Type | Accepted Values | What It Does |
+| :--- | :--- | :--- | :--- |
+| `DFIntCSGLevelOfDetailSwitchingDistance` | int | `0` - `10000` | Master distance where complex union (CSG) models switch to simpler shapes. Lower values boost FPS. |
+| `DFIntCSGLevelOfDetailSwitchingDistanceL12` | int | `0` - `10000` | CSG detail switching distance at graphics quality 1–2. |
+| `DFIntCSGLevelOfDetailSwitchingDistanceL23` | int | `0` - `10000` | CSG detail switching distance at graphics quality 2–3. |
+| `DFIntCSGLevelOfDetailSwitchingDistanceL34` | int | `0` - `10000` | CSG detail switching distance at graphics quality 3–4. |
+| `DFIntDebugFRMQualityLevelOverride` | int | `0` - `21` | Locks graphics quality to a fixed level (`0` disables the override). Locks out the in-game graphics slider. |
+| `FIntDebugForceMSAASamples` | int | `1`, `2`, `4`, `8` | Forces MSAA anti-aliasing samples for smoother edges at a GPU cost. |
+| `FIntFRMMaxGrassDistance` | int | `0` - `1000` | Maximum distance (in studs) where terrain grass renders. Set to `0` to turn grass off. |
+| `FIntFRMMinGrassDistance` | int | `0` - `1000` | Minimum distance where terrain grass starts rendering. |
+| `DFFlagDebugPauseVoxelizer` | bool | `true` / `false` | Turns off voxel lighting updates. |
+| `FFlagDebugSkyGray` | bool | `true` / `false` | Replaces the skybox with flat gray and removes stars. |
+| `FFlagDebugGraphicsPreferD3D11` | bool | `true` / `false` | Forces the DirectX 11 renderer (Windows default). |
+| `FFlagDebugGraphicsPreferVulkan` | bool | `true` / `false` | Forces the Vulkan renderer. |
+| `FFlagDebugGraphicsPreferOpenGL` | bool | `true` / `false` | Forces the OpenGL renderer. |
 
-Tiered variables (`L12`, `L23`, `L34`) control distance thresholds per graphics quality level.
+### Textures and VRAM
 
-</details>
+| Flag Name | Type | Accepted Values | What It Does |
+| :--- | :--- | :--- | :--- |
+| `DFFlagTextureQualityOverrideEnabled` | bool | `true` / `false` | Lets `DFIntTextureQualityOverride` control texture resolution. |
+| `DFIntTextureQualityOverride` | int | `0` - `3` | Sets texture quality: `0` (lowest), `1` (low), `2` (medium), `3` (max). |
 
-<details>
-<summary><strong>Texture quality and VRAM management</strong></summary>
+> [!WARNING]
+> Setting `DFIntTextureQualityOverride` to `3` on GPUs with 4 GB VRAM or less can cause driver timeouts or crashes. Stick to `1` or `2` on lower-VRAM cards.
 
-High-resolution textures can exceed available GPU memory, forcing Windows to page texture data to system RAM.
+### Display and motion
 
-Set `DFFlagTextureQualityOverrideEnabled` to `true` and `DFIntTextureQualityOverride` to `1` or `2` to limit texture sizes and keep usage within VRAM limits.
+| Flag Name | Type | Accepted Values | What It Does |
+| :--- | :--- | :--- | :--- |
+| `FFlagHandleAltEnterFullscreenManually` | bool | `true` / `false` | Lets the Roblox engine handle `Alt+Enter` fullscreen toggles instead of Windows DWM, which can reduce input lag. |
+| `DFFlagDisableDPIScale` | bool | `true` / `false` | Ignores Windows display scaling so Roblox renders at native 1:1 pixels. |
+| `FIntGrassMovementReducedMotionFactor` | int | `0` - `100` | Controls how much terrain grass sways. `0` stops grass movement completely. |
 
-</details>
+## Uncapping your framerate
 
-<details>
-<summary><strong>Display scaling and fullscreen settings</strong></summary>
+`DFIntTaskSchedulerTargetFps` was removed from the allowlist and no longer works in `ClientAppSettings.json`. Use Fishstrap's Global Basic Settings editor instead:
 
-**Fullscreen mode:** `FFlagHandleAltEnterFullscreenManually` switches Alt+Enter fullscreen handling from Windows DWM to the engine.
-
-**DPI scaling:** `DFFlagDisableDPIScale` stops Windows from scaling the viewport, maintaining native display resolution.
-
-</details>
-
-<details>
-<summary><strong>Renderer backends</strong></summary>
-
-Roblox uses DirectX 11 by default on Windows. Fishstrap provides renderer options under **FastFlags > Rendering and graphics**:
-
-- Renderer flags (`FFlagDebugGraphicsPreferVulkan`, `FFlagDebugGraphicsPreferD3D11`, `FFlagDebugGraphicsPreferOpenGL`) force specific backends.
-- GPU selection must be set in **Windows Settings > System > Display > Graphics**, as `FStringDebugGraphicsPreferredGPUName` is blocked.
-
-</details>
-
-## Framerate uncapping
-
-The `DFIntTaskSchedulerTargetFps` flag is removed from the allowlist.
-
-Uncap or adjust framerates using Fishstrap's GBS editor:
-
-1. Open Fishstrap.
+1. Open **Fishstrap Settings**.
 2. Go to **Global Basic Settings**.
-3. Set target FPS value (or `0` for uncapped).
+3. Set your target framerate (or `0` to uncap it).
 4. Launch Roblox.
 
-This edits `GlobalBasicSettings_13.xml` directly in Roblox's app data directory.
+Fishstrap writes this directly to Roblox's `GlobalBasicSettings_13.xml` file, which the client still respects.
 
-## Security & anti-cheat risks
+## How these settings work
 
-Configuring allowlisted flags in `ClientAppSettings.json` is allowed. Circumventing the allowlist carries ban risks under Hyperion (Byfron).
+<details>
+<summary><strong>Geometry detail (CSG LOD)</strong></summary>
 
-Risks:
-- **Cache file tampering (`IxpSettings.json`):** Editing or write-protecting cache files triggers tamper checks.
-- **Memory modification:** Writing flags directly into process memory triggers automated detection.
-- **Bypass utilities:** Software designed to inject unlisted flags is treated as an exploit.
-- **Luau JIT (`FFlagLuauCodegen`):** Forcing JIT flags via memory modification triggers anti-tamper flags.
+Detailed maps use lots of Constructive Solid Geometry (CSG) unions, which tax both your CPU and GPU when rendered far away. Lowering `DFIntCSGLevelOfDetailSwitchingDistance` tells the engine to swap distant models for simpler versions closer to your camera. Collision hitboxes stay identical, so gameplay doesn't change.
 
-## Deprecated FFlags
+</details>
 
-These flags are no longer on the allowlist and have no effect in `ClientAppSettings.json`:
+<details>
+<summary><strong>Texture quality and VRAM</strong></summary>
+
+When high-resolution textures exceed your GPU's dedicated memory, Windows starts paging texture data into slower system RAM, causing stutters or driver crashes. Turning on `DFFlagTextureQualityOverrideEnabled` with `DFIntTextureQualityOverride` set to `1` or `2` caps texture sizes so they fit comfortably in VRAM.
+
+</details>
+
+<details>
+<summary><strong>Graphics renderers (DirectX 11, Vulkan, OpenGL)</strong></summary>
+
+Roblox defaults to DirectX 11 on Windows. You can switch renderers in Fishstrap under **FastFlags > Rendering and graphics**, or by setting one of the `FFlagDebugGraphicsPrefer*` flags to `true` (leave the others `false` or unset).
+
+If you're trying to pick a specific GPU on a laptop with hybrid graphics, use **Windows Settings > System > Display > Graphics**. The old `FStringDebugGraphicsPreferredGPUName` flag is blocked.
+
+</details>
+
+<details>
+<summary><strong>Graphics quality override vs. in-game slider</strong></summary>
+
+`DFIntDebugFRMQualityLevelOverride` locks Roblox to a specific internal quality level (1 to 21). Note that recent Roblox updates also tie render distance to this value and disable the in-game graphics slider while it's active. Leave it out of your config if you want to adjust graphics in-game.
+
+</details>
+
+## Troubleshooting
+
+- **My flags aren't doing anything:** Check that you didn't copy old flags from a pre-2025 guide. Only the 18 flags listed above work; anything else is ignored by the client. Also make sure your JSON has no trailing commas or syntax errors.
+- **Black screen or crash on startup after changing renderer:** Some GPUs and drivers don't play nicely with Vulkan or OpenGL on Windows. Remove the `FFlagDebugGraphicsPrefer*` flag in Fishstrap's FastFlag editor (or delete `ClientAppSettings.json`) to fall back to DirectX 11.
+- **In-game graphics slider is stuck:** Remove `DFIntDebugFRMQualityLevelOverride` from your FastFlags, or set it to `0`.
+- **FPS cap keeps resetting:** Don't edit `GlobalBasicSettings_13.xml` while Roblox is open, because the client overwrites that file when it closes. Close Roblox first, then set your cap in Fishstrap.
+
+## Safety and anti-cheat
+
+Editing allowlisted flags in Fishstrap is safe and supported. Trying to force unlisted flags through workarounds carries a real risk of an account or hardware ban under Hyperion (Byfron):
+
+- **Don't tamper with `IxpSettings.json`:** Editing or marking cache files read-only triggers anti-tamper checks.
+- **Don't use memory editors or bypass tools:** Injecting blocked flags into process memory or using allowlist bypassers is treated as exploiting.
+
+## Removed and blocked flags
+
+If you're migrating from an older Bloxstrap or Fishstrap config, these popular flags no longer work:
 
 | Flag | Status |
 | :--- | :--- |
-| `DFIntTaskSchedulerTargetFps` | Removed. Use GBS editor instead. |
+| `DFIntTaskSchedulerTargetFps` | Removed. Use Fishstrap's Global Basic Settings editor instead. |
 | `FFlagTaskSchedulerLimitTargetFpsTo2402` | Removed. |
 | `FFlagGameBasicSettingsFramerateCap5` | Removed. |
+| `FStringDebugGraphicsPreferredGPUName` | Blocked. Set your preferred GPU in Windows Graphics settings. |
 | `FFlagDebugDisableTelemetryEventIngest` | Blocked. |
 | `FFlagDebugDisableTelemetryEphemeralCounter` | Blocked. |
-| `FStringDebugGraphicsPreferredGPUName` | Blocked. Use Windows Graphics settings. |
 | `FLogNetwork` | Blocked. |
 | `DFFlagEnableRequestAsyncCompression` | Blocked. |
 | `FFlagMovePreRender` | Blocked. |
@@ -227,8 +221,10 @@ These flags are no longer on the allowlist and have no effect in `ClientAppSetti
 | `FStringPartTexturePackTable2022` | Blocked. |
 | `FFlagRenderCheckThreading` | Blocked. |
 
-## Disclaimer & sources
+## Sources
 
-Allowlist rules are set by Roblox Corporation and can change between client updates.
+Verified against live client data and official documentation as of **December 2026**:
 
-[Roblox DevForum allowlist announcement](https://devforum.roblox.com/t/allowlist-for-local-client-configuration-via-fast-flags/3966569)
+- [Roblox DevForum: Allowlist for local client configuration via Fast Flags](https://devforum.roblox.com/t/allowlist-for-local-client-configuration-via-fast-flags/3966569)
+- [Fishstrap GitHub repository](https://github.com/fishstrap/fishstrap)
+- [MaximumADHD Roblox-FFlag-Tracker](https://github.com/MaximumADHD/Roblox-FFlag-Tracker)
