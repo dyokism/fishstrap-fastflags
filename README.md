@@ -22,7 +22,7 @@
 
 ## Quick start
 
-[Fishstrap](https://www.fishstrap.app) is a Windows 10+ Roblox launcher forked from Bloxstrap. Along with a visual FastFlag editor and Global Basic Settings (GBS) editor, recent releases (v3.3.x) also include desktop game shortcuts, Discord invites, and server region info.
+[Fishstrap](https://www.fishstrap.app) is a Windows 10+ Roblox launcher forked from Bloxstrap. It ships with a visual FastFlag editor and a Global Basic Settings (GBS) editor; recent v3.3.x builds also add desktop game shortcuts, Discord invites, and server region info.
 
 You don't need to edit files by hand to use FastFlags:
 
@@ -42,17 +42,17 @@ If you'd rather edit the file yourself, Fishstrap stores your flags at:
 
 ## What are FastFlags?
 
-FastFlags (FFlags) are internal Roblox engine variables that control rendering, textures, and display behavior. Since September 29, 2025, Roblox enforces a strict allowlist on the Player client: only 18 flags can be changed locally. Any flag outside that list is silently ignored.
+FastFlags (FFlags) are internal Roblox engine variables that control rendering, textures, and display behavior. Since September 29, 2025, Roblox has locked the Player client to an 18-flag allowlist. Everything else is silently ignored.
 
-Roblox Studio isn't subject to the allowlist, so this guide only covers what actually works in the live Roblox Player.
+Roblox Studio isn't subject to the allowlist. This guide only covers what works in the live Player.
 
 ## Ready-to-use presets
 
-Copy any preset below into Fishstrap's FastFlag editor. Feel free to mix and match flags if your hardware falls between tiers.
+Copy any preset below into Fishstrap's FastFlag editor. Mix and match flags if your hardware sits between tiers.
 
 ### Low-end / integrated graphics
 
-Built for integrated GPUs (Intel UHD, AMD Vega) or cards with 4 GB VRAM or less. It lowers texture memory usage, trims far-away geometry detail, and disables terrain grass.
+Use this on integrated GPUs (Intel UHD, AMD Vega) or cards with 4 GB VRAM or less. It caps texture memory, drops far-away geometry detail early, and turns off terrain grass.
 
 ```json
 {
@@ -71,7 +71,7 @@ Built for integrated GPUs (Intel UHD, AMD Vega) or cards with 4 GB VRAM or less.
 
 ### Balanced / mid-range
 
-A good fit for 4–6 GB VRAM cards (GTX 1650, RX 580, RTX 3050 mobile). Keeps textures sharp without maxing out memory, uses light 2x MSAA, and disables Windows DPI scaling.
+This fits 4-6 GB VRAM cards (GTX 1650, RX 580, RTX 3050 mobile). It keeps textures sharp without maxing out memory, turns on light 2x MSAA, and disables Windows DPI scaling.
 
 ```json
 {
@@ -90,7 +90,7 @@ A good fit for 4–6 GB VRAM cards (GTX 1650, RX 580, RTX 3050 mobile). Keeps te
 
 ### Maximum graphics fidelity
 
-For GPUs with 8 GB+ VRAM (RTX 3060, RX 6700 XT, or newer). Pushes geometry distance, textures, and anti-aliasing to their highest supported values.
+Use this on GPUs with 8 GB+ VRAM (RTX 3060, RX 6700 XT, or newer). It pushes geometry distance, textures, and anti-aliasing as high as the allowlist allows.
 
 ```json
 {
@@ -110,12 +110,12 @@ These are all 18 flags currently permitted in `DFStringAllowedPublicFlags` for t
 
 ### Rendering and performance
 
-| Flag Name | Type | Accepted Values | What It Does |
+| Flag name | Type | Accepted values | What it does |
 | :--- | :--- | :--- | :--- |
 | `DFIntCSGLevelOfDetailSwitchingDistance` | int | `0` - `10000` | Master distance where complex union (CSG) models switch to simpler shapes. Lower values boost FPS. |
-| `DFIntCSGLevelOfDetailSwitchingDistanceL12` | int | `0` - `10000` | CSG detail switching distance at graphics quality 1–2. |
-| `DFIntCSGLevelOfDetailSwitchingDistanceL23` | int | `0` - `10000` | CSG detail switching distance at graphics quality 2–3. |
-| `DFIntCSGLevelOfDetailSwitchingDistanceL34` | int | `0` - `10000` | CSG detail switching distance at graphics quality 3–4. |
+| `DFIntCSGLevelOfDetailSwitchingDistanceL12` | int | `0` - `10000` | CSG detail switching distance at graphics quality 1-2. |
+| `DFIntCSGLevelOfDetailSwitchingDistanceL23` | int | `0` - `10000` | CSG detail switching distance at graphics quality 2-3. |
+| `DFIntCSGLevelOfDetailSwitchingDistanceL34` | int | `0` - `10000` | CSG detail switching distance at graphics quality 3-4. |
 | `DFIntDebugFRMQualityLevelOverride` | int | `0` - `21` | Locks graphics quality to a fixed level (`0` disables the override). Locks out the in-game graphics slider. |
 | `FIntDebugForceMSAASamples` | int | `1`, `2`, `4`, `8` | Forces MSAA anti-aliasing samples for smoother edges at a GPU cost. |
 | `FIntFRMMaxGrassDistance` | int | `0` - `1000` | Maximum distance (in studs) where terrain grass renders. Set to `0` to turn grass off. |
@@ -128,7 +128,7 @@ These are all 18 flags currently permitted in `DFStringAllowedPublicFlags` for t
 
 ### Textures and VRAM
 
-| Flag Name | Type | Accepted Values | What It Does |
+| Flag name | Type | Accepted values | What it does |
 | :--- | :--- | :--- | :--- |
 | `DFFlagTextureQualityOverrideEnabled` | bool | `true` / `false` | Lets `DFIntTextureQualityOverride` control texture resolution. |
 | `DFIntTextureQualityOverride` | int | `0` - `3` | Sets texture quality: `0` (lowest), `1` (low), `2` (medium), `3` (max). |
@@ -138,7 +138,7 @@ These are all 18 flags currently permitted in `DFStringAllowedPublicFlags` for t
 
 ### Display and motion
 
-| Flag Name | Type | Accepted Values | What It Does |
+| Flag name | Type | Accepted values | What it does |
 | :--- | :--- | :--- | :--- |
 | `FFlagHandleAltEnterFullscreenManually` | bool | `true` / `false` | Lets the Roblox engine handle `Alt+Enter` fullscreen toggles instead of Windows DWM, which can reduce input lag. |
 | `DFFlagDisableDPIScale` | bool | `true` / `false` | Ignores Windows display scaling so Roblox renders at native 1:1 pixels. |
@@ -150,7 +150,7 @@ These are all 18 flags currently permitted in `DFStringAllowedPublicFlags` for t
 
 1. Open **Fishstrap Settings**.
 2. Go to **Global Basic Settings**.
-3. Set your target framerate (or `0` to uncap it).
+3. Set your target framerate (for example `144`, `240`, or a high value like `999` to effectively uncap it). Don't use `0`: Fishstrap maps anything below `1` back to the default 60 FPS cap.
 4. Launch Roblox.
 
 Fishstrap writes this directly to Roblox's `GlobalBasicSettings_13.xml` file, which the client still respects.
@@ -160,7 +160,7 @@ Fishstrap writes this directly to Roblox's `GlobalBasicSettings_13.xml` file, wh
 <details>
 <summary><strong>Geometry detail (CSG LOD)</strong></summary>
 
-Detailed maps use lots of Constructive Solid Geometry (CSG) unions, which tax both your CPU and GPU when rendered far away. Lowering `DFIntCSGLevelOfDetailSwitchingDistance` tells the engine to swap distant models for simpler versions closer to your camera. Collision hitboxes stay identical, so gameplay doesn't change.
+Detailed maps rely heavily on Constructive Solid Geometry (CSG) unions, which tax both CPU and GPU when rendered at a distance. Lowering `DFIntCSGLevelOfDetailSwitchingDistance` tells the engine to swap far-away models for simpler shapes sooner. Hitboxes stay identical, so gameplay doesn't change.
 
 </details>
 
@@ -196,10 +196,9 @@ If you're trying to pick a specific GPU on a laptop with hybrid graphics, use **
 
 ## Safety and anti-cheat
 
-Editing allowlisted flags in Fishstrap is safe and supported. Trying to force unlisted flags through workarounds carries a real risk of an account or hardware ban under Hyperion (Byfron):
+Editing allowlisted flags in Fishstrap is safe. Trying to force unlisted flags through workarounds is not: Hyperion (Byfron) treats allowlist bypasses as exploiting, which carries a real risk of an account or hardware ban.
 
-- **Don't tamper with `IxpSettings.json`:** Editing or marking cache files read-only triggers anti-tamper checks.
-- **Don't use memory editors or bypass tools:** Injecting blocked flags into process memory or using allowlist bypassers is treated as exploiting.
+Leave `IxpSettings.json` alone (editing or marking cache files read-only trips anti-tamper checks), and skip memory editors or third-party bypass tools.
 
 ## Removed and blocked flags
 
@@ -223,7 +222,7 @@ If you're migrating from an older Bloxstrap or Fishstrap config, these popular f
 
 ## Sources
 
-Verified against live client data and official documentation as of **December 2026**:
+Verified against live client data and official documentation as of December 2026:
 
 - [Roblox DevForum: Allowlist for local client configuration via Fast Flags](https://devforum.roblox.com/t/allowlist-for-local-client-configuration-via-fast-flags/3966569)
 - [Fishstrap GitHub repository](https://github.com/fishstrap/fishstrap)
